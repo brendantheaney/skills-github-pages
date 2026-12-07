@@ -1,0 +1,52 @@
+/* Art Nouveau accents for the Monospace header table: Federo title,
+   double-line frame, two corner curls and a gold rule. Used by every page. */
+@import url("https://fonts.googleapis.com/css2?family=Federo&display=swap");
+
+:root { --nv-gold: #B08A2E; }
+@media (prefers-color-scheme: dark) { :root { --nv-gold: #D9B45A; } }
+
+table.header.nv {
+  border: 3px double var(--text-color);
+}
+table.header.nv .nv-titlecell {
+  position: relative;
+  padding: calc(var(--line-height) * 1) 4ch;
+  vertical-align: middle;
+}
+table.header.nv h1.title {
+  font-family: "Federo", serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  margin: 0;
+}
+table.header.nv .nv-rule {
+  display: block;
+  width: 9ch;
+  height: 10px;
+  margin-top: calc(var(--line-height) * 0.5);
+  color: var(--nv-gold);
+}
+table.header.nv .nv-curl {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  color: var(--text-color);
+  pointer-events: none;
+  margin: 0;
+}
+table.header.nv .nv-curl.tl { top: 4px; left: 4px; }
+table.header.nv .nv-curl.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+table.header.nv td.width-min,
+table.header.nv time { white-space: nowrap; }
+
+/* Phones: smaller title that can break long words, so nothing overflows */
+@media (max-width: 600px) {
+  table.header.nv .nv-titlecell { padding: calc(var(--line-height) * 1) 2ch; }
+  table.header.nv h1.title { font-size: 1.2rem; overflow-wrap: anywhere; hyphens: auto; }
+  table.header.nv .nv-curl { width: 18px; height: 18px; }
+  table.header.nv td.width-min { white-space: normal; }
+}
