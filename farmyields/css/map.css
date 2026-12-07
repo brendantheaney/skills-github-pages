@@ -1,3 +1,9 @@
+@media (prefers-color-scheme: dark) {
+  .county-path {
+    stroke-opacity: 0.35;
+  }
+}
+
 /* Lay out each label as a row: "CROP [select]" side by side */
 #controls-form label {
   display: flex;
@@ -41,7 +47,7 @@
 .county-path {
   fill: var(--background-color);
   stroke: var(--text-color);
-  stroke-opacity: 0.25;
+  stroke-opacity: 0.30;
   stroke-width: 0.5;
 }
 

@@ -12,6 +12,12 @@ function _draw(barsLayer, features, data, state) {
   const res = data.resources.find(r => r.id === state.resource);
   if (!res) return;
 
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const BAR_COLOR = isDark ? res.darkColor : res.color;
+  const STROKE = isDark ? '#ffffff' : 'none';
+  const STROKE_OPACITY = isDark ? 0.3 : 0;
+  const STROKE_WIDTH = isDark ? 0.8 : 0;
+
   const heightScale = buildHeightScale(data.maxValues.get(state.resource));
 
   barsLayer.selectAll('*').remove();
@@ -44,7 +50,10 @@ function _draw(barsLayer, features, data, state) {
         .attr('y', cy - startH)
         .attr('width', BAR_WIDTH)
         .attr('height', startH)
-        .attr('fill', res.color)
+        .attr('fill', BAR_COLOR)
+        .attr('stroke', STROKE)
+        .attr('stroke-opacity', STROKE_OPACITY)
+        .attr('stroke-width', STROKE_WIDTH)
         .attr('opacity', 0.55);
     }
 
@@ -55,7 +64,10 @@ function _draw(barsLayer, features, data, state) {
         .attr('y', cy - endH)
         .attr('width', BAR_WIDTH)
         .attr('height', endH)
-        .attr('fill', res.color)
+        .attr('fill', BAR_COLOR)
+        .attr('stroke', STROKE)
+        .attr('stroke-opacity', STROKE_OPACITY)
+        .attr('stroke-width', STROKE_WIDTH)
         .attr('opacity', 1);
     }
 

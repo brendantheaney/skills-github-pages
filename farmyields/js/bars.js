@@ -12,6 +12,9 @@ function _draw(barsLayer, features, data, state) {
   const crop = data.crops.find(c => c.id === state.crop);
   if (!crop) return;
 
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const BAR_COLOR = isDark ? crop.darkColor : crop.color;
+
   const key = `${crop.id}_${state.metric}`;
   const heightScale = buildHeightScale(data.maxValues.get(key), 22);
 
@@ -45,7 +48,7 @@ function _draw(barsLayer, features, data, state) {
         .attr('y', cy - startH)
         .attr('width', BAR_WIDTH)
         .attr('height', startH)
-        .attr('fill', crop.color)
+        .attr('fill', BAR_COLOR)
         .attr('opacity', 0.55);
     }
 
@@ -56,7 +59,7 @@ function _draw(barsLayer, features, data, state) {
         .attr('y', cy - endH)
         .attr('width', BAR_WIDTH)
         .attr('height', endH)
-        .attr('fill', crop.color)
+        .attr('fill', BAR_COLOR)
         .attr('opacity', 1);
     }
 

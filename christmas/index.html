@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Christmas List</title>
+  <link rel="stylesheet" href="../src/reset.css" />
+  <link rel="stylesheet" href="../src/index.css" />
+  <style>
+    .list { list-style: none; padding: 0; margin: 0; }
+    .list li { padding: 0; margin: 0 0 calc(var(--line-height) / 2); }
+    .list li::before { content: none; }
+    .list label { display: block; margin: 0; cursor: pointer; }
+    .list .sub { margin: 0; }
+    .list li.done .item-text { text-decoration: line-through; opacity: 0.6; }
+    .sub { display: block; padding-left: 3ch; opacity: 0.7; overflow-wrap: anywhere; }
+    .by { opacity: 0.6; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+
+<table class="header">
+  <tr>
+    <td colspan="2" rowspan="2" class="width-auto">
+      <h1 class="title">CHRISTMAS LIST</h1>
+      <span class="subtitle">Check off what you're getting so nobody doubles up</span>
+    </td>
+    <th>Done</th>
+    <td class="width-min" id="count">0/0</td>
+  </tr>
+  <tr>
+    <th>Year</th>
+    <td class="width-min"><time>2026</time></td>
+  </tr>
+  <tr>
+    <th class="width-min">Your name</th>
+    <td class="width-auto" colspan="3"><input type="text" id="name" placeholder="so others know who got it" maxlength="40" autocomplete="name" /></td>
+  </tr>
+</table>
+
+<p id="status">Loading&hellip;</p>
+
+<div id="sections"></div>
+
+<script type="module">
+  import { firebaseConfig } from './firebase-config.js';
+
+  // The wishlist. Each id is the key for that item's checkmark in the database:
+  // keep ids stable once people have started checking things off.
+  const LIST = [
+    {
+      title: 'General Clothing',
+      note: 'All men’s medium; jeans should be size 32. A UNIQLO gift card works as well.',
+      items: [
+        { id: 'uniqlo-e487207', name: 'UNIQLO jeans, size 32', url: 'https://www.uniqlo.com/us/en/products/E487207-000/00?colorDisplayCode=34&sizeDisplayCode=032' },
+        { id: 'uniqlo-e488743', name: 'UNIQLO jeans, size 32 × 30', url: 'https://www.uniqlo.com/us/en/products/E488743-000/00?colorDisplayCode=09&sizeDisplayCode=032&pldDisplayCode=030' },
+        { id: 'uniqlo-e461003', name: 'UNIQLO top, size M', note: 'Plausibly a few of these', url: 'https://www.uniqlo.com/us/en/products/E461003-000/00?colorDisplayCode=00&sizeDisplayCode=004' },
+        { id: 'uniqlo-e487939', name: 'UNIQLO top, size M', url: 'https://www.uniqlo.com/us/en/products/E487939-000/00?colorDisplayCode=69&sizeDisplayCode=004' },
+        { id: 'uniqlo-gift-card', name: 'UNIQLO gift card' },
+      ],
+    },
+    {
+      title: 'Jackets I Like',
+      items: [
+        { id: 'tnf-mcmurdo', name: 'The North Face McMurdo Parka', url: 'https://www.thenorthface.com/en-us/p/mens/mens-jackets-and-vests/mens-parkas-300775/mens-mcmurdo-parka-NF0A5GJF?color=NMF&showCategory=true' },
+        { id: 'llbean-130071', name: 'L.L.Bean jacket', url: 'https://www.llbean.com/llb/shop/130071' },
+      ],
+    },
+    {
+      title: 'Books',
+      items: [
+        { id: 'tooze-wages', name: 'Adam Tooze, The Wages of Destruction' },
+      ],
+    },
+    {
+      title: 'Other',
+      items: [
+        { id: 'office-chair', name: 'Office chair', note: 'Brown leather, perhaps similar to the one we have at home' },
+        { id: 'airtag-4pack', name: 'AirTag 4-pack', url: 'https://www.amazon.com/Apple-AirTag-2nd-Generation-Precision/dp/B0GJTXVN9Z?th=1' },
+        { id: 'stanley-bottle', name: 'New water bottle (Stanley Classic)', url: 'https://www.amazon.com/STANLEY-Classic-Stainless-Insulated-Wide-Mouth/dp/B0CGY1H894?ref_=pb_hm_dp&th=1' },
+        { id: 'osprey-daylite', name: 'Osprey Daylite Expandable 26+6 travel pack', url: 'https://www.osprey.com/daylitetm-expandable-travel-pack-26-6?size=O%2FS&color=Torrent+Blue%2FBarley+Brow' },
+      ],
+    },
+  ];
+  const ALL = LIST.flatMap(s => s.items);
+
+  const $ = id => document.getElementById(id);
+  const status = msg => { $('status').textContent = msg; };
+  let state = {};       // id -> { done, by }
+  let ready = false;    // true once the database is connected
+  let api = null;
+
+  // Remember the viewer's name on this device only
+  try { $('name').value = localStorage.getItem('xmas-name') || ''; } catch {}
+  $('name').addEventListener('change', () => {
+    try { localStorage.setItem('xmas-name', $('name').value.trim()); } catch {}
+  });
+
+  function el(tag, props = {}, ...kids) {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...kids.filter(k => k != null));
+    return e;
+  }
+
+  function render() {
+    const done = ALL.filter(i => state[i.id]?.done).length;
+    $('count').textContent = `${done}/${ALL.length}`;
+    const root = $('sections');
+    root.replaceChildren();
+    for (const s of LIST) {
+      root.append(el('h2', { textContent: s.title }));
+      if (s.note) root.append(el('p', { textContent: s.note }));
+      const ul = el('ul', { className: 'list' });
+      for (const it of s.items) {
+        const st = state[it.id] || {};
+        const box = el('input', { type: 'checkbox', checked: !!st.done, disabled: !ready });
+        box.addEventListener('change', () => toggle(it, box.checked, box));
+        const label = el('label', {}, box, el('span', { className: 'item-text', textContent: ' ' + it.name }));
+        if (st.done) label.append(el('span', { className: 'by', textContent: ` — ${st.by || 'someone'} got it` }));
+        const li = el('li', { className: st.done ? 'done' : '' }, label);
+        if (it.note) li.append(el('span', { className: 'sub', textContent: it.note }));
+        if (it.url) li.append(el('span', { className: 'sub' }, el('a', { href: it.url, target: '_blank', rel: 'noopener', textContent: new URL(it.url).hostname.replace(/^www\./, '') + ' ↗' })));
+        ul.append(li);
+      }
+      root.append(ul);
+    }
+  }
+
+  async function toggle(it, checked, box) {
+    const by = checked ? $('name').value.trim().slice(0, 40) : '';
+    const ref = api.doc(api.db, 'items', it.id);
+    try {
+      try {
+        await api.updateDoc(ref, { done: checked, by });
+      } catch (e) {
+        if (e.code !== 'not-found') throw e;
+        // First check of this item: create its record, then mark it
+        await api.setDoc(ref, { text: it.name, done: false, by: '', created: api.serverTimestamp() });
+        await api.updateDoc(ref, { done: checked, by });
+      }
+    } catch {
+      box.checked = !checked;
+      status('That didn’t save. Check your connection and try again.');
+    }
+  }
+
+  render();
+
+  if (!firebaseConfig || !firebaseConfig.projectId) {
+    status('This list isn’t connected to a database yet (firebase-config.js is empty).');
+  } else {
+    try {
+      const [app, fs] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+      ]);
+      api = { ...fs, db: fs.getFirestore(app.initializeApp(firebaseConfig)) };
+      // Live updates: everyone's checkmarks appear without reloading
+      api.onSnapshot(api.collection(api.db, 'items'), snap => {
+        state = {};
+        snap.docs.forEach(d => { state[d.id] = d.data(); });
+        ready = true;
+        status('');
+        render();
+      }, () => status('Couldn’t load the checkmarks. Reload the page to try again.'));
+    } catch {
+      status('Couldn’t reach the list. Check your connection and reload.');
+    }
+  }
+</script>
+
+</body>
+</html>
