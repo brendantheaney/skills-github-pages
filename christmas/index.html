@@ -175,9 +175,11 @@
         }
       }
       await api.updateDoc(ref, { done: checked, by });
-    } catch {
+    } catch (e) {
       box.checked = !checked;
-      status('That didn’t save. Check your connection and try again.');
+      console.error('Christmas list save failed:', e);
+      // Show Firebase's reason so a failure can be diagnosed from a screenshot
+      status(`That didn’t save (${e?.code || e?.message || 'unknown error'}). Check your connection and try again.`);
     }
   }
 
@@ -199,8 +201,9 @@
         ready = true;
         status('');
         render();
-      }, () => status('Couldn’t load the checkmarks. Reload the page to try again.'));
-    } catch {
+      }, e => { console.error('Christmas list load failed:', e); status(`Couldn’t load the checkmarks (${e?.code || 'unknown error'}). Reload the page to try again.`); });
+    } catch (e) {
+      console.error('Christmas list could not load Firebase:', e);
       status('Couldn’t reach the list. Check your connection and reload.');
     }
   }
