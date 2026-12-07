@@ -1,19 +1,14 @@
-// scale.js — log height scale for bars
+// scale.js — square-root height scale for bars
+//
+// sqrt is the standard for proportional symbol maps: bar area (and perceived size)
+// scales linearly with value, while bar height scales as sqrt. This preserves the
+// visual hierarchy — major producers tower over minor ones — while still keeping
+// small producers visible via the 2px floor.
 
 export function buildHeightScale(maxValue, maxHeightUnits = 80) {
-  // Set the symlog constant relative to maxValue.
-  // constant = maxValue/100000 means:
-  //   - values at 0.1% of max  → ~22 units  (small producers, visible)
-  //   - values at 1% of max    → ~32 units  (moderate producers)
-  //   - values at 10% of max   → ~47 units  (large producers)
-  //   - values at 100% of max  → 80 units   (biggest producers)
-  // This gives clear visual separation across the full 8-decade data range.
-  const constant = Math.max(1, maxValue / 100000);
-
-  const rawScale = d3.scaleSymlog()
+  const rawScale = d3.scaleSqrt()
     .domain([0, maxValue])
-    .range([0, maxHeightUnits])
-    .constant(constant);
+    .range([0, maxHeightUnits]);
 
   return (value) => {
     if (value <= 0) return 0;

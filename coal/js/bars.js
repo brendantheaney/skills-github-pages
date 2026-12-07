@@ -54,7 +54,7 @@ function _draw(barsLayer, features, data, state) {
         .attr('stroke', STROKE)
         .attr('stroke-opacity', STROKE_OPACITY)
         .attr('stroke-width', STROKE_WIDTH)
-        .attr('opacity', 1);
+        .attr('opacity', 0.55);
     }
 
     if (endH > 0) {
@@ -68,7 +68,7 @@ function _draw(barsLayer, features, data, state) {
         .attr('stroke', STROKE)
         .attr('stroke-opacity', STROKE_OPACITY)
         .attr('stroke-width', STROKE_WIDTH)
-        .attr('opacity', 0.55);
+        .attr('opacity', 1);
     }
 
     g.on('mouseover', (event) => showTooltip(event, geoid))

@@ -7,9 +7,9 @@ import { initTooltip, updateTooltipState } from './tooltip.js';
 
 window.addEventListener('load', async () => {
   const state = {
-    resource: 'coal',
-    startYear: 2000,
-    endYear: 2023,
+    resource: 'total',
+    startYear: 2001,
+    endYear: 2024,
   };
 
   let mapController = null;

@@ -22,10 +22,8 @@ export function showTooltip(event, geoid) {
   const res = _data.resources.find(r => r.id === _state.resource);
   if (!res) return;
 
-  const startField = `${res.fieldPrefix}${_state.startYear}`;
-  const endField = `${res.fieldPrefix}${_state.endYear}`;
-  const startVal = row[startField] || 0;
-  const endVal = row[endField] || 0;
+  const startVal = row[`${res.fieldPrefix}${_state.startYear}`] || 0;
+  const endVal = row[`${res.fieldPrefix}${_state.endYear}`] || 0;
 
   const maxVal = Math.max(startVal, endVal);
   const barMaxLen = 16;
@@ -40,8 +38,8 @@ export function showTooltip(event, geoid) {
     `${row.county}, ${row.state}`,
     '\u2500'.repeat(36),
     res.label,
-    `  ${_state.startYear}: ${fmt(startVal).padStart(8)} ${res.unit.padEnd(6)} ${barStr(startVal)}`,
-    `  ${_state.endYear}: ${fmt(endVal).padStart(8)} ${res.unit.padEnd(6)} ${barStr(endVal)}`,
+    `  ${_state.startYear}: ${fmt(startVal).padStart(8)} ${res.unit.padEnd(10)} ${barStr(startVal)}`,
+    `  ${_state.endYear}: ${fmt(endVal).padStart(8)} ${res.unit.padEnd(10)} ${barStr(endVal)}`,
   ];
 
   tooltip.textContent = lines.join('\n');
