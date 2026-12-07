@@ -7,6 +7,7 @@
   <title>Christmas List</title>
   <link rel="stylesheet" href="../src/reset.css" />
   <link rel="stylesheet" href="../src/index.css" />
+  <link rel="stylesheet" href="../src/nouveau-header.css" />
   <style>
     .list { list-style: none; padding: 0; margin: 0; }
     .list li { padding: 0; margin: 0 0 calc(var(--line-height) / 2); }
@@ -21,22 +22,24 @@
 </head>
 <body>
 
-<table class="header">
+<table class="header nv">
   <tr>
-    <td colspan="2" rowspan="2" class="width-auto">
-      <h1 class="title">CHRISTMAS LIST</h1>
-      <span class="subtitle">Check off what you're getting so nobody doubles up</span>
+    <td class="width-auto nv-titlecell" rowspan="3">
+      <svg class="nv-curl tl" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 24 C 2 10, 10 2, 24 2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 15 C 9 9, 15 8, 16 12 C 17 15, 13 16, 12.5 13.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="13.6" cy="12.4" r="1.5" style="fill:var(--nv-gold)"/></svg>
+      <svg class="nv-curl br" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 24 C 2 10, 10 2, 24 2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 15 C 9 9, 15 8, 16 12 C 17 15, 13 16, 12.5 13.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="13.6" cy="12.4" r="1.5" style="fill:var(--nv-gold)"/></svg>
+      <h1 class="title">Christmas List</h1>
+      <svg class="nv-rule" viewBox="0 0 90 10" aria-hidden="true"><path d="M0 5 C 20 5, 28 1, 38 3 M90 5 C 70 5, 62 1, 52 3" fill="none" stroke="currentColor" stroke-width="1"/><path d="M45 0.5 L49 5 L45 9.5 L41 5 Z" fill="currentColor"/></svg>
     </td>
-    <th>Done</th>
+    <th class="width-min">Author</th>
+    <td class="width-min">Brendan Heaney</td>
+  </tr>
+  <tr>
+    <th class="width-min">Updated</th>
+    <td class="width-min"><time datetime="2026-12-07">2026-12-07</time></td>
+  </tr>
+  <tr>
+    <th class="width-min">Done</th>
     <td class="width-min" id="count">0/0</td>
-  </tr>
-  <tr>
-    <th>Year</th>
-    <td class="width-min"><time>2026</time></td>
-  </tr>
-  <tr>
-    <th class="width-min">Your name</th>
-    <td class="width-auto" colspan="3"><input type="text" id="name" placeholder="so others know who got it" maxlength="40" autocomplete="name" /></td>
   </tr>
 </table>
 
@@ -132,14 +135,17 @@
     const by = checked ? $('name').value.trim().slice(0, 40) : '';
     const ref = api.doc(api.db, 'items', it.id);
     try {
-      try {
-        await api.updateDoc(ref, { done: checked, by });
-      } catch (e) {
-        if (e.code !== 'not-found') throw e;
-        // First check of this item: create its record, then mark it
-        await api.setDoc(ref, { text: it.name, done: false, by: '', created: api.serverTimestamp() });
-        await api.updateDoc(ref, { done: checked, by });
+      // An item nobody has checked yet may have no record. Updating a missing
+      // record is refused by the security rules as "permission denied" (not
+      // "not found"), so create the record first whenever we haven't seen it.
+      if (!state[it.id]) {
+        try {
+          await api.setDoc(ref, { text: it.name, done: false, by: '', created: api.serverTimestamp() });
+        } catch {
+          // Someone else created it at the same moment; the update below still applies.
+        }
       }
+      await api.updateDoc(ref, { done: checked, by });
     } catch {
       box.checked = !checked;
       status('That didn’t save. Check your connection and try again.');
