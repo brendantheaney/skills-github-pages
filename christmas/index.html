@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Family Christmas List</title>
+  <link rel="stylesheet" href="../src/reset.css" />
+  <link rel="stylesheet" href="../src/index.css" />
+  <style>
+    #list { list-style: none; padding: 0; margin: 0; }
+    #list li { display: flex; align-items: flex-start; gap: 1ch; padding: 0; margin: 0; }
+    #list li::before { content: none; }
+    #list label { flex: 1; cursor: pointer; }
+    #list li.done .item-text { text-decoration: line-through; opacity: 0.6; }
+    .by { opacity: 0.6; }
+    .remove { padding: 0 1ch; line-height: var(--line-height); }
+    #add-form { display: flex; gap: 1ch; flex-wrap: wrap; }
+    #add-form input[type=text] { flex: 1; min-width: 20ch; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+
+<table class="header">
+  <tr>
+    <td colspan="2" rowspan="2" class="width-auto">
+      <h1 class="title">FAMILY CHRISTMAS LIST</h1>
+      <span class="subtitle">Check an item off and it's checked off for everyone</span>
+    </td>
+    <th>Done</th>
+    <td class="width-min" id="count">0/0</td>
+  </tr>
+  <tr>
+    <th>Year</th>
+    <td class="width-min"><time>2026</time></td>
+  </tr>
+  <tr>
+    <th class="width-min">Your name</th>
+    <td class="width-auto" colspan="3"><input type="text" id="name" placeholder="so others know who got it" maxlength="40" autocomplete="name" /></td>
+  </tr>
+</table>
+
+<p id="status">Loading&hellip;</p>
+
+<h2>Items</h2>
+<ul id="list"></ul>
+<p id="empty" hidden>Nothing on the list yet. Add the first item below.</p>
+
+<h2>Add an item</h2>
+<form id="add-form">
+  <input type="text" id="item" placeholder="e.g. wrapping paper" maxlength="140" autocomplete="off" required />
+  <button type="submit">Add</button>
+</form>
+
+<script type="module">
+  import { firebaseConfig } from './firebase-config.js';
+
+  const $ = id => document.getElementById(id);
+  const status = msg => { $('status').textContent = msg; };
+
+  // Remember the viewer's name on this device only
+  try { $('name').value = localStorage.getItem('xmas-name') || ''; } catch {}
+  $('name').addEventListener('change', () => {
+    try { localStorage.setItem('xmas-name', $('name').value.trim()); } catch {}
+  });
+
+  if (!firebaseConfig || !firebaseConfig.projectId) {
+    status('This list isn’t connected to a database yet (firebase-config.js is empty).');
+    throw new Error('Missing Firebase config');
+  }
+
+  let fb;
+  try {
+    const [app, fs] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js'),
+    ]);
+    fb = { ...app, ...fs };
+  } catch (e) {
+    status('Couldn’t reach the list. Check your connection and reload.');
+    throw e;
+  }
+  const { initializeApp, getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } = fb;
+
+  const db = getFirestore(initializeApp(firebaseConfig));
+  const items = collection(db, 'items');
+
+  function render(rows) {
+    const done = rows.filter(r => r.done).length;
+    $('count').textContent = `${done}/${rows.length}`;
+    $('empty').hidden = rows.length > 0;
+    const list = $('list');
+    list.replaceChildren();
+    for (const r of rows) {
+      const li = document.createElement('li');
+      if (r.done) li.className = 'done';
+
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = !!r.done;
+      box.addEventListener('change', () => toggle(r.id, box.checked, box));
+      const text = document.createElement('span');
+      text.className = 'item-text';
+      text.textContent = ' ' + r.text;
+      label.append(box, text);
+      if (r.done && r.by) {
+        const by = document.createElement('span');
+        by.className = 'by';
+        by.textContent = ` — ${r.by}`;
+        label.append(by);
+      }
+
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'remove';
+      rm.textContent = '×';
+      rm.title = 'Remove item';
+      rm.setAttribute('aria-label', `Remove ${r.text}`);
+      rm.addEventListener('click', () => remove(r));
+
+      li.append(label, rm);
+      list.append(li);
+    }
+  }
+
+  async function toggle(id, checked, box) {
+    const by = $('name').value.trim();
+    try {
+      await updateDoc(doc(db, 'items', id), { done: checked, by: checked ? by : '' });
+    } catch (e) {
+      box.checked = !checked;
+      status('That didn’t save. Check your connection and try again.');
+    }
+  }
+
+  async function remove(r) {
+    if (!window.confirm(`Remove "${r.text}" from the list for everyone?`)) return;
+    try { await deleteDoc(doc(db, 'items', r.id)); }
+    catch { status('Couldn’t remove that item. Try again.'); }
+  }
+
+  $('add-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('item').value.trim();
+    if (!text) return;
+    $('item').value = '';
+    try {
+      await addDoc(items, { text, done: false, by: '', created: serverTimestamp() });
+    } catch {
+      $('item').value = text;
+      status('Couldn’t add that item. Try again.');
+    }
+  });
+
+  // Live updates: everyone's changes appear without reloading
+  onSnapshot(items, snap => {
+    status('');
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    rows.sort((a, b) => (a.created?.toMillis?.() ?? Infinity) - (b.created?.toMillis?.() ?? Infinity));
+    render(rows);
+  }, () => status('Couldn’t load the list. Reload the page to try again.'));
+</script>
+
+</body>
+</html>
