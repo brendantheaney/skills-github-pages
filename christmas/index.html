@@ -43,6 +43,8 @@
   </tr>
 </table>
 
+<p>Check off what you’re getting so nobody doubles up. Nobody’s name is shown: each phone or computer that checks something off appears as Person 1, Person 2 and so on.</p>
+
 <p id="status">Loading&hellip;</p>
 
 <div id="sections"></div>
@@ -55,13 +57,13 @@
   const LIST = [
     {
       title: 'General Clothing',
-      note: 'All men’s medium; jeans should be size 32. A UNIQLO gift card works as well.',
+      note: 'All men’s medium; jeans should be size 32.',
+      after: 'A UNIQLO gift card works as well.',
       items: [
         { id: 'uniqlo-e487207', name: 'UNIQLO jeans, size 32', url: 'https://www.uniqlo.com/us/en/products/E487207-000/00?colorDisplayCode=34&sizeDisplayCode=032' },
         { id: 'uniqlo-e488743', name: 'UNIQLO jeans, size 32 × 30', url: 'https://www.uniqlo.com/us/en/products/E488743-000/00?colorDisplayCode=09&sizeDisplayCode=032&pldDisplayCode=030' },
         { id: 'uniqlo-e461003', name: 'UNIQLO top, size M', note: 'Plausibly a few of these', url: 'https://www.uniqlo.com/us/en/products/E461003-000/00?colorDisplayCode=00&sizeDisplayCode=004' },
         { id: 'uniqlo-e487939', name: 'UNIQLO top, size M', url: 'https://www.uniqlo.com/us/en/products/E487939-000/00?colorDisplayCode=69&sizeDisplayCode=004' },
-        { id: 'uniqlo-gift-card', name: 'UNIQLO gift card' },
       ],
     },
     {
@@ -95,11 +97,22 @@
   let ready = false;    // true once the database is connected
   let api = null;
 
-  // Remember the viewer's name on this device only
-  try { $('name').value = localStorage.getItem('xmas-name') || ''; } catch {}
-  $('name').addEventListener('change', () => {
-    try { localStorage.setItem('xmas-name', $('name').value.trim()); } catch {}
-  });
+  // Anonymous labels: each device gets "Person N" the first time it checks
+  // something off, numbered after the highest Person already on the list,
+  // and keeps that number on this device.
+  const PERSON_KEY = 'xmas-person';
+  const savedPerson = () => { try { return localStorage.getItem(PERSON_KEY); } catch { return null; } };
+  function myLabel() {
+    let n = savedPerson();
+    if (!n) {
+      const used = Object.values(state)
+        .map(d => /^Person (\d+)$/.exec(d.by || '')?.[1])
+        .filter(Boolean).map(Number);
+      n = String((used.length ? Math.max(...used) : 0) + 1);
+      try { localStorage.setItem(PERSON_KEY, n); } catch {}
+    }
+    return `Person ${n}`;
+  }
 
   function el(tag, props = {}, ...kids) {
     const e = Object.assign(document.createElement(tag), props);
@@ -121,18 +134,23 @@
         const box = el('input', { type: 'checkbox', checked: !!st.done, disabled: !ready });
         box.addEventListener('change', () => toggle(it, box.checked, box));
         const label = el('label', {}, box, el('span', { className: 'item-text', textContent: ' ' + it.name }));
-        if (st.done) label.append(el('span', { className: 'by', textContent: ` — ${st.by || 'someone'} got it` }));
+        if (st.done) {
+          const mine = savedPerson() && st.by === `Person ${savedPerson()}`;
+          const who = mine ? `you (${st.by})` : (st.by || 'someone');
+          label.append(el('span', { className: 'by', textContent: ` — ${who} got it` }));
+        }
         const li = el('li', { className: st.done ? 'done' : '' }, label);
         if (it.note) li.append(el('span', { className: 'sub', textContent: it.note }));
         if (it.url) li.append(el('span', { className: 'sub' }, el('a', { href: it.url, target: '_blank', rel: 'noopener', textContent: new URL(it.url).hostname.replace(/^www\./, '') + ' ↗' })));
         ul.append(li);
       }
       root.append(ul);
+      if (s.after) root.append(el('p', { textContent: s.after }));
     }
   }
 
   async function toggle(it, checked, box) {
-    const by = checked ? $('name').value.trim().slice(0, 40) : '';
+    const by = checked ? myLabel() : '';
     const ref = api.doc(api.db, 'items', it.id);
     try {
       // An item nobody has checked yet may have no record. Updating a missing
