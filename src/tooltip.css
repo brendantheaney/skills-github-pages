@@ -1,0 +1,28 @@
+/* Hover/focus/tap tooltips for terms in running text. Used with tooltip.js. */
+.has-tip {
+  margin: 0;
+  cursor: help;
+}
+span.has-tip {
+  text-decoration: underline dotted;
+  text-decoration-thickness: var(--border-thickness);
+  text-underline-offset: 0.2em;
+}
+a.has-tip { cursor: pointer; }
+
+.tip {
+  position: fixed;
+  z-index: 100;
+  margin: 0;
+  width: max-content;
+  max-width: min(56ch, calc(100vw - 2ch));
+  max-height: calc(100vh - 2ch);
+  overflow-y: auto;
+  padding: calc(var(--line-height) / 2) 1ch;
+  border: var(--border-thickness) solid var(--text-color);
+  background: var(--background-color);
+  color: var(--text-color);
+  line-height: var(--line-height);
+}
+.tip[hidden] { display: none; }
+.tip p, .tip ul { margin: 0; }

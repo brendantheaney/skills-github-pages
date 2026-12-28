@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="src/reset.css" />
   <link rel="stylesheet" href="src/index.css" />
   <link rel="stylesheet" href="src/nouveau-header.css" />
+  <link rel="stylesheet" href="src/tooltip.css" />
 </head>
 <body>
 <table class="header nv">
@@ -35,7 +36,7 @@
   </tr>
   <tr>
     <th class="width-min">Updated</th>
-    <td class="width-min"><time datetime="2026-03-02">2026-03-02</time></td>
+    <td class="width-min"><time datetime="2026-12-28">2026-12-28</time></td>
   </tr>
 </table>
 <nav id="TOC" role="doc-toc">
@@ -50,15 +51,25 @@
 </ul>
 </nav>
 <h2 id="introduction">About Me</h2>
-<p>Hello! I'm Brendan Heaney, a Junior at Binghamton majoring in Economics and Mathematics.
- I created this website because when tutoring I found some ways of explaining statistics concepts
-seemed to be a bit simpler than others,  were easier for me to explain, or matched what people were taught
-better. I wanted to have to have a list of methods in one place for my own use in tutoring. Scrolling through bookmarks was a bit unweildy,
-especially when I needed to display the same content quite often, so I started to compile materials in one place. 
- </p>
- <p>What I upload here is designed for the Math 147 courseload at Binghamton, although I hope it has some applicability outside of that. 
- I may also upload some content for Math 447 and 448 here and there, mainly for my own use. If you have any questions
- feel free to contact me, preferably at my Binghamton Email address.</p>
+<p>Hello all,</p>
+<p>I’m Brendan Heaney, a senior at Binghamton University studying pure math and economics.</p>
+<p>I have worn many hats in my time. I currently work as a contractor for <a class="has-tip" href="https://bluedot.org/" aria-describedby="tip-bluedot">BlueDot Impact</a>, managing their <a href="https://twitter.com/BlueDotImpact">Twitter</a> and <a href="https://www.linkedin.com/company/bluedotimpact/">LinkedIn</a> pages. I also volunteer as a tax preparer for the <a class="has-tip" href="https://en.wikipedia.org/wiki/IRS_Volunteer_Income_Tax_Assistance_Program" aria-describedby="tip-vita">Volunteer Income Tax Assistance (VITA)</a> program.</p>
+<p>In summer 2026, I was an <span class="has-tip" tabindex="0" aria-describedby="tip-actuarial">actuarial</span> intern for <span class="has-tip" tabindex="0" aria-describedby="tip-jackson">Jackson National Life</span>, working with actuaries under their Asset and Liability Management team. I wrote some Python code for interest rate projection, updated the department’s <span class="has-tip" tabindex="0" aria-describedby="tip-mgalfa">MG-ALFA</span> and SAS models for a new product line launch, and wrote some Excel and Python validation tools for catching data discrepancies.</p>
+<p>In the past, I’ve worked as a statistics and economics tutor, dogwalker, catsitter, and canvasser.</p>
+<p>In my free time, I enjoy reading, writing, baking, and going to the gym. If you have any questions, feel free to contact me, preferably at my personal email address.</p>
+<div class="tip" id="tip-bluedot" role="tooltip" hidden><p>BlueDot Impact is an AI safety and biosecurity course provider, grantmaker, and host of in-person programs. Their explicit goal is to “build the workforce that protects humanity,” expanding the number of people who work full-time to reduce the risks of advanced AI systems and pandemics.</p></div>
+<div class="tip" id="tip-vita" role="tooltip" hidden>
+<p>VITA is a program that offers free tax preparation for</p>
+<ul>
+<li>People who generally make about $70,244 or less</li>
+<li>Persons with disabilities</li>
+<li>Limited English-speaking taxpayers</li>
+</ul>
+<p>I’ve earned a VITA/TCE Advanced Certification, prepared tax returns for over 200 people, and have occasionally worked as a reviewer.</p>
+</div>
+<div class="tip" id="tip-actuarial" role="tooltip" hidden><p>Actuaries, loosely speaking, are specialists who do math for insurance companies.</p></div>
+<div class="tip" id="tip-jackson" role="tooltip" hidden><p>Jackson National Life Insurance Company is an annuities provider based in Lansing, Michigan. They have about 5,000 employees and 350 billion dollars under management.</p></div>
+<div class="tip" id="tip-mgalfa" role="tooltip" hidden><p>Specialized actuarial modeling software.</p></div>
 <hr>
 
 <h2 id="statistics">Statistics Content</h2>
@@ -108,5 +119,6 @@ href="https://github.com/owickstrom/the-monospace-web">Monospace Web</a>, who cr
 
   <div class="debug-grid"></div>
   <script src="src/index.js"></script>
+  <script src="src/tooltip.js"></script>
 </body>
 </html>
