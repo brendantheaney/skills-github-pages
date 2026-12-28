@@ -1,10 +1,5 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
-<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-<script id="MathJax-script" async
-  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-</script>
-
 <head>
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
@@ -22,9 +17,12 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="What is the Normal Model? by Brendan Heaney" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="src/reset.css" />
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/jetbrains-mono-2" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&amp;display=swap" />
   <link rel="stylesheet" href="src/index.css" />
-  <link rel="stylesheet" href="src/nouveau-header.css" />
+  <link rel="stylesheet" href="src/nouveau.css" />
 </head>
 <body>
 <table class="header nv">
@@ -66,15 +64,15 @@
 <h2 id="intu">Intuition</h2>
 <p>The Normal Distribution is impressive because it comes up everywhere. If you see a distribution that looks like this, it’s probably normal or nearly normal.</p>
 
-<img src="images\Normal\BellCurve.png" alt="A Generic Normal Distribution" width="300" height="300">
+<img src="images/Normal/BellCurve.png" alt="A Generic Normal Distribution" width="300" height="300">
 <p>Remember back to the 68-95-99.7 rule. The space between Z = -1 and Z = 1 contains 68% of the data, (-2, 2) contains 95%, and (-3 , 3) contains 99.7%. Whenever something like that comes into play, it’s a normal distribution or a model close enough to it.</p>
 
 <p>Let’s take an example you may not expect to be normal: Shoe Size. 
-<img src="images\Normal\ShoeSize.png" alt="Calculating Z = 1/2" width="300" height="300">
+<img src="images/Normal/ShoeSize.png" alt="Calculating Z = 1/2" width="300" height="300">
 <p> This is bimodal, but within men and women shoe size is remarkably close to a normal distribution. You will notice that the X-axis has switched from Z-scores to size. Z-score is a unitless variable that you can use to compare almost any two instances in a normal model. You can discuss if a dog’s weight is more extreme than an earthquake’s magnitude. It tells you only what percent of the data is less than it, regardless of the model.</p>
 
  Let’s use another example of a coin toss.</p>
-<img src="images\Normal\CoinToss.png" alt="Number of heads after flipping a fair coin 4 times" width="300" height="300">
+<img src="images/Normal/CoinToss.png" alt="Number of heads after flipping a fair coin 4 times" width="300" height="300">
 <p>This, again, has the same iconic <em>bell curve</em> shape you find in the Normal Distribution. It’s strange how they line up with each other despite seeming totally different. The normal distribution has some amazing properties. </p>
 <hr>
 
@@ -83,7 +81,7 @@
 <ul class="incremental">
 <li>First, set up a normal model with the mean(μ) and standard deviation(σ), and find the value of x you want to find the Z-score for </li>
 <li>Secondly, set up the fraction Z = (x - μ) / σ</li>
-<img src="images\Normal\ZFormula.png" alt="Z = (x - μ) / σ" width="200" height="200">
+<img src="images/Normal/ZFormula.png" alt="Z = (x - μ) / σ" width="200" height="200">
 
 <li>Finally, take your Z-score to a Z-table and find the corresponding probability of a Z-score equal to or lesser than it</li>
 </ul>
@@ -94,7 +92,7 @@
 
 <p>To read a Z-table, you take your Z-Score, find the <em>Ones and Tenths Place</em> on the leftmost column, the <em>hundredths</em> place on the top row, and go to the place where they intersect.</p>
 <p>This makes more sense with an example. Let’s take Z = 2.73. Open up <a href="https://z-table.com/">your Z-table of choice</a>, select 2.7 in the left column, and 0.03 in the top row.</p>
-<img src="images\Normal\ZExample.png" alt="Calculating Z = 1/2" width="400" height="400">
+<img src="images/Normal/ZExample.webp" alt="Calculating Z = 1/2" width="400" height="400">
 <p>Finding the place where these two intersect on the table, we see the probability of a Z-Score under 2.73 is .9968, or 99.68%. This gets significantly easier the more you do it.</p>
 <hr>
 <h2 id="example">Some Examples</h2>
@@ -106,11 +104,11 @@
 <p>Third, we’re looking for the chance that our arrival time is GREATER than the train’s departure time. Remember that the normal distribution tells you the odds that a random variable is LESS than a certain amount.</p>
 <br>
 <p>Now, we have everything we need. The first thing to do is to find a Z-Score.</p>
-<img src="images\Normal\CalcZ.png" alt="Calculating Z = 1/2">
+<img src="images/Normal/CalcZ.png" alt="Calculating Z = 1/2">
 
 <p>Remember that 0.5 is just a Z-Score. It’s not a probability, and other than comparisons, there’s very little we can do with this. We need to find the probability of a Z-Score under 0.5, and that’s what the Z-Table is for. </p>
 <p>Find the ones and tenths place in the left column, and the hundredths place in the top row.</p>
-<img src="images\Normal\ZProblem.png" alt="Reading the Z Table">
+<img src="images/Normal/ZProblem.webp" alt="Reading the Z Table">
 <p>This is where the magic happens. We have converted a Z-Score, which is an unintuitive and opaque number with no clear day-to-day meaning, into the probability that the train departs before 9:03, getting <em>.6915,</em> or <em>69.15%</em>. Now, we just have to find the probability it departs after 9:03 to get the probability we make our train.</p>
 
 <p>To do this, you can just use the compliment rule, subtract the prior probability from 1, and find the odds are 0.3085%, or 30.85%. That’s it!</p>
@@ -139,7 +137,6 @@ href="https://github.com/owickstrom/the-monospace-web">Monospace Web</a>, who cr
 
  <p><a href="index.html">Homepage</a></p>
 
-  <div class="debug-grid"></div>
   <script src="src/index.js"></script>
 </body>
 </html>

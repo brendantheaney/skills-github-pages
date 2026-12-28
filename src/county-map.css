@@ -1,8 +1,4 @@
-@media (prefers-color-scheme: dark) {
-  .county-path {
-    stroke-opacity: 0.35;
-  }
-}
+/* Shared by oilgas/, coal/ and farmyields/ */
 
 #map-container {
   margin-bottom: var(--line-height);
@@ -46,15 +42,7 @@
   stroke-opacity: 0.6;
 }
 
-.state-border {
-  fill: none;
-  stroke: var(--text-color);
-  stroke-opacity: 0.6;
-  stroke-width: 1;
-  pointer-events: none;
-}
-
-.nation-border {
+.state-border, .nation-border {
   fill: none;
   stroke: var(--text-color);
   stroke-opacity: 0.6;

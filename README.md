@@ -1,16 +1,14 @@
-# The Monospace Web
+# brendanheaney.com
 
-Monospace fonts are dear to many of us. Some find them more readable, consistent, and beautiful, than their proportional alternatives. Maybe we’re just brainwashed from spending years in terminals? Or are we hopelessly nostalgic? I’m not sure. But I like them, and that’s why I started experimenting with all-monospace Web.
+My personal site: statistics explainers, economic model simulators and data
+visualizations. Static files, no build step; pushing to `main` publishes it
+through GitHub Pages.
 
-https://owickstrom.github.io/the-monospace-web/
-
-## Build
+To preview it locally, run this from the repo root and open the address it prints:
 
 ```
-nix develop # or `direnv allow .`
-make
+python3 -m http.server
 ```
 
-## License
-
-[MIT](LICENSE.md)
+Built on [The Monospace Web](https://github.com/owickstrom/the-monospace-web)
+by Oskar Wickström ([MIT](LICENSE.md)).

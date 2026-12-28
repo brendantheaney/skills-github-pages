@@ -1,30 +1,27 @@
 # How to Build a New Data Visualizer
 
-This document explains how the `farmyields/` tool was built so a future instance can create a similar one. The `oilgas/` directory is the canonical template; `farmyields/` extends it.
+This document explains how the county map tools are built so a future instance can create a similar one. `oilgas/` is the simplest example; `farmyields/` shows every option.
 
 ---
 
 ## Architecture Overview
 
-Each tool lives in its own self-contained subdirectory. It has no build step and no dependencies outside its own folder. Pages are served as static files by GitHub Pages.
+The map, bars, legend, menus and tooltip all live in `src/county-map.js`. A tool is a page, its data, and one small script that configures the shared engine. There is no build step.
 
 ```
 mytool/
-  index.html                      ← page shell; loads D3, TopoJSON, and js/main.js
-  css/map.css                     ← map/tooltip/bar styles (copy from oilgas or farmyields)
-  js/
-    main.js                       ← entry point; holds app state; wires modules together
-    data.js                       ← loads and parses CSV(s); returns data object
-    map.js                        ← D3 SVG map with TopoJSON; calls bars; updates legend
-    bars.js                       ← renders proportional symbol bars at county centroids
-    scale.js                      ← maps data values to SVG height units
-    controls.js                   ← populates and wires <select> elements
-    tooltip.js                    ← hover tooltip with ASCII bar chart
-  data/
-    counties-10m.json             ← us-atlas TopoJSON (copy from oilgas/data/)
-    mydata.csv                    ← wide CSV keyed by geoid (5-digit FIPS, zero-padded)
-  the-monospace-web-main/src/     ← copy from oilgas/ or farmyields/
+  index.html        ← page shell; copy from oilgas/ and change the text and data paths
+  js/main.js        ← calls startCountyMap() with this tool's data, colours and wording
+  data/mydata.csv   ← wide CSV keyed by geoid (5-digit FIPS, zero-padded)
+
+src/county-map.js   ← shared engine; its options are documented at the top of the file
+src/county-map.css  ← shared map, bar and tooltip styles
+data/counties-10m.json  ← shared us-atlas TopoJSON
 ```
+
+Each key in `selects` needs a matching menu in the page: `selects: { crop }` fills `<select id="crop-select">`.
+
+Keep the `preload` links in `<head>` in step with the files the tool loads; they let the data download while the scripts are still loading.
 
 Add a `<li>` link to the "Other Materials" list in the root `index.html`.
 
@@ -35,12 +32,10 @@ Add a `<li>` link to the "Other Materials" list in the root `index.html`.
 | | oilgas | farmyields |
 |---|---|---|
 | State shape | `{ resource, startYear, endYear }` | `{ crop, metric, startYear, endYear }` |
-| Selects | 1 (resource) | 4 (crop, metric, start year, end year) |
-| Bar color | `currentColor` (CSS theme) | hardcoded per crop |
-| CSV column | `{prefix}{year}` e.g. `oil1985` | `{cropId}_{metricId}{year}` e.g. `corn_prod1997` |
-| maxValues key | `resource.id` | `${crop.id}_${metric.id}` (16 keys) |
+| Bar color | `currentColor` (CSS theme) | per crop, light and dark |
+| CSV column | `{column}{year}` e.g. `oil1985` | `{cropId}_{metricId}{year}` e.g. `corn_prod1997` |
 | Scale | symlog | square root |
-| Extra data | none | `state-totals.csv` for suppression display |
+| Extra data | none | `state-totals.csv` for the state share in the tooltip |
 
 ---
 
@@ -105,76 +100,17 @@ County-level requests with all 27 years would exceed 50,000 records and return H
 
 ---
 
-## JS Module Notes
+## Choosing a Bar Scale
 
-### `scale.js` — Square Root Scale
+Square root is the cartographic standard for proportional symbols. Bar *area* scales linearly with value; bar *height* scales as sqrt. This makes major producers visually dominant without making tiny producers invisible. The symlog scale (used in oilgas) is more aggressive: it compresses the range so much that a 1%-of-max county appears far closer in height to the maximum, making it hard to distinguish major from minor producers. The engine draws any non-zero value at least 2 units tall so it stays visible.
 
-```js
-const rawScale = d3.scaleSqrt()
-  .domain([0, maxValue])
-  .range([0, maxHeightUnits]);
-
-return (value) => {
-  if (value <= 0) return 0;
-  return Math.max(2, rawScale(value)); // 2px floor keeps any producer visible
-};
-```
-
-Square root is the cartographic standard for proportional symbols. Bar *area* scales linearly with value; bar *height* scales as sqrt. This makes major producers visually dominant without making tiny producers invisible. The symlog scale (used in oilgas) is more aggressive — it compresses the range so much that a 1%-of-max county appears ~28% as tall as the maximum, making it hard to distinguish major from minor producers.
-
-### `bars.js` — Crop-colored bars
-
-```js
-.attr('fill', crop.color)   // set per-crop color, not currentColor
-.attr('opacity', 1)          // start year: solid
-// or
-.attr('opacity', 0.55)       // end year: semi-transparent
-```
-
-### `tooltip.js` — State coverage line
-
-For production metrics, the tooltip shows the state total and the county's share:
-
-```js
-if (_state.metric === 'prod') {
-  const stateRow = _data.stateTotals && _data.stateTotals.get(row.state);
-  const stateTotal = stateRow ? (stateRow[`${key}${_state.endYear}`] || 0) : 0;
-  if (stateTotal > 0) {
-    const pct = endVal > 0 ? (endVal / stateTotal * 100).toFixed(1) : '0.0';
-    lines.push(`  ${row.state} ${_state.endYear} total: ${fmt(stateTotal)} ${unit}`);
-    lines.push(`  County share: ${pct}%`);
-  }
-}
-```
-
-Counties with suppressed data will show 0.0% share even though they do produce — this is a useful signal to the user that data is missing.
-
-### `data.js` — maxValues
-
-Build a `Map<"${cropId}_${metricId}", number>` so that production and yield have separate scales (they have completely different magnitudes):
-
-```js
-const maxValues = new Map();
-for (const crop of crops) {
-  for (const metric of metrics) {
-    const key = `${crop.id}_${metric.id}`;
-    let max = 0;
-    for (const row of counties.values()) {
-      for (const year of crop.years) {
-        const v = row[`${key}${year}`];
-        if (v > max) max = v;
-      }
-    }
-    maxValues.set(key, max);
-  }
-}
-```
+Counties with suppressed data show a 0.0% state share even though they do produce. This is a useful signal to the reader that data is missing.
 
 ---
 
 ## Map Geometry
 
-`counties-10m.json` is us-atlas TopoJSON (pre-projected Albers Equal Area). Use `d3.geoPath()` with no projection argument — the coordinates are already in pixel space. County FIPS codes come from `feature.id`; zero-pad to 5 digits with `String(feature.id).padStart(5, '0')`.
+`data/counties-10m.json` is us-atlas TopoJSON (pre-projected Albers Equal Area). Use `d3.geoPath()` with no projection argument — the coordinates are already in pixel space. County FIPS codes come from `feature.id`; zero-pad to 5 digits with `String(feature.id).padStart(5, '0')`.
 
 State borders: `topojson.mesh(topology, topology.objects.states, (a, b) => a !== b)` (interior edges).
 Nation outline: `topojson.mesh(topology, topology.objects.states, (a, b) => a === b)` (exterior edges).
@@ -184,8 +120,8 @@ Nation outline: `topojson.mesh(topology, topology.objects.states, (a, b) => a ==
 ## Local Dev
 
 ```bash
-npx serve .        # from repo root
-# open http://localhost:3000/farmyields
+python3 -m http.server      # from repo root
+# open http://localhost:8000/farmyields/
 ```
 
 ES modules and CSV loading require HTTP — `file://` won't work.

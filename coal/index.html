@@ -15,10 +15,19 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="American Coal Production by Brendan Heaney" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="the-monospace-web-main/src/reset.css" />
-  <link rel="stylesheet" href="the-monospace-web-main/src/index.css" />
-  <link rel="stylesheet" href="../src/nouveau-header.css" />
-  <link rel="stylesheet" href="css/map.css" />
+  <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/jetbrains-mono-2" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&amp;display=swap" />
+  <link rel="stylesheet" href="../src/index.css" />
+  <link rel="stylesheet" href="../src/nouveau.css" />
+  <link rel="stylesheet" href="../src/county-map.css" />
+  <link rel="preload" href="../data/counties-10m.json" as="fetch" crossorigin />
+  <link rel="preload" href="data/production.csv" as="fetch" crossorigin />
+  <link rel="modulepreload" href="../src/county-map.js" />
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
 
@@ -117,12 +126,6 @@
   </div>
 </ol>
 
-<div class="debug-grid"></div>
-
-<script src="the-monospace-web-main/src/index.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script type="module" src="js/main.js"></script>
 
 <h2 id="Contact">Contact</h2>
 

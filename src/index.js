@@ -1,120 +1,28 @@
-function gridCellDimensions() {
-  const element = document.createElement("div");
-  element.style.position = "fixed";
-  element.style.height = "var(--line-height)";
-  element.style.width = "1ch";
-  document.body.appendChild(element);
-  const rect = element.getBoundingClientRect();
-  document.body.removeChild(element);
-  return { width: rect.width, height: rect.height };
-}
+// Pads each image so its height is a whole number of text lines, which keeps
+// the page on the monospace grid.
+function alignImages() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position: fixed; height: var(--line-height)";
+  document.body.append(probe);
+  const line = probe.getBoundingClientRect().height;
+  probe.remove();
 
-// Add padding to each media to maintain grid.
-function adjustMediaPadding() {
-  const cell = gridCellDimensions();
-
-  function setHeightFromRatio(media, ratio) {
-      const rect = media.getBoundingClientRect();
-      const realHeight = rect.width / ratio;
-      const diff = cell.height - (realHeight % cell.height);
-      media.style.setProperty("padding-bottom", `${diff}px`);
-  }
-
-  function setFallbackHeight(media) {
-      const rect = media.getBoundingClientRect();
-      const height = Math.round((rect.width / 2) / cell.height) * cell.height;
-      media.style.setProperty("height", `${height}px`);
-  }
-
-  function onMediaLoaded(media) {
-    var width, height;
-    switch (media.tagName) {
-      case "IMG":
-        width = media.naturalWidth;
-        height = media.naturalHeight;
-        break;
-      case "VIDEO":
-        width = media.videoWidth;
-        height = media.videoHeight;
-        break;
-    }
-    if (width > 0 && height > 0) {
-      setHeightFromRatio(media, width / height);
-    } else {
-      setFallbackHeight(media);
-    }
-  }
-
-  const medias = document.querySelectorAll("img, video");
-  for (media of medias) {
-    switch (media.tagName) {
-      case "IMG":
-        if (media.complete) {
-          onMediaLoaded(media);
-        } else {
-          media.addEventListener("load", () => onMediaLoaded(media));
-          media.addEventListener("error", function() {
-              setFallbackHeight(media);
-          });
-        }
-        break;
-      case "VIDEO":
-        switch (media.readyState) {
-          case HTMLMediaElement.HAVE_CURRENT_DATA:
-          case HTMLMediaElement.HAVE_FUTURE_DATA:
-          case HTMLMediaElement.HAVE_ENOUGH_DATA:
-            onMediaLoaded(media);
-            break;
-          default:
-            media.addEventListener("loadeddata", () => onMediaLoaded(media));
-            media.addEventListener("error", function() {
-              setFallbackHeight(media);
-            });
-            break;
-        }
-        break;
-    }
-  }
-}
-
-adjustMediaPadding();
-window.addEventListener("load", adjustMediaPadding);
-window.addEventListener("resize", adjustMediaPadding);
-
-function checkOffsets() {
-  const ignoredTagNames = new Set([
-    "THEAD",
-    "TBODY",
-    "TFOOT",
-    "TR",
-    "TD",
-    "TH",
-  ]);
-  const cell = gridCellDimensions();
-  const elements = document.querySelectorAll("body :not(.debug-grid, .debug-toggle)");
-  for (const element of elements) {
-    if (ignoredTagNames.has(element.tagName)) {
+  for (const img of document.images) {
+    const { width } = img.getBoundingClientRect();
+    if (img.naturalWidth > 0) {
+      const height = (width * img.naturalHeight) / img.naturalWidth;
+      img.style.height = "";
+      img.style.paddingBottom = `${line - (height % line)}px`;
       continue;
     }
-    const rect = element.getBoundingClientRect();
-    if (rect.width === 0 && rect.height === 0) {
-      continue;
-    }
-    const top = rect.top + window.scrollY;
-    const left = rect.left + window.scrollX;
-    const offset = top % (cell.height / 2);
-    if(offset > 0) {
-      element.classList.add("off-grid");
-      console.error("Incorrect vertical offset for", element, "with remainder", top % cell.height, "when expecting divisible by", cell.height / 2);
-    } else {
-      element.classList.remove("off-grid");
+    // Not loaded yet, or broken: align it if it arrives, reserve space if it failed
+    img.addEventListener("load", alignImages, { once: true });
+    if (img.complete) {
+      img.style.height = `${Math.round(width / 2 / line) * line}px`;
     }
   }
 }
 
-const debugToggle = document.querySelector(".debug-toggle");
-function onDebugToggle() {
-  document.body.classList.toggle("debug", debugToggle.checked);
-}
-debugToggle.addEventListener("change", onDebugToggle);
-onDebugToggle();
+alignImages();
+window.addEventListener("load", alignImages);
+window.addEventListener("resize", alignImages);

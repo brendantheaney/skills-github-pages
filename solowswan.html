@@ -16,10 +16,10 @@
     <meta property="og:image:alt" content="Solow Growth Model Simulator by Brendan Heaney" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Chart.js for plotting -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4"></script>
     <!-- Custom Styles based on Monospace Web Template -->
     <style>
-        /* Sourced from index.css and reset.css */
+        /* Sourced from index.css */
         :root {
             --font-family: "JetBrains Mono", monospace;
             --line-height: 1.20rem;
@@ -162,7 +162,11 @@
           margin: 0; 
         }
     </style>
-  <link rel="stylesheet" href="src/nouveau-header.css" />
+    <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/jetbrains-mono-2" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&amp;display=swap" />
+    <link rel="stylesheet" href="src/nouveau.css" />
 </head>
 <body>
 
@@ -225,7 +229,7 @@
         <canvas id="solowDiagramChart"></canvas>
     </div>
 
-    <script>
+    <script type="module">
         // --- 1. Get References to HTML Elements ---
         const controls = {
             L0: document.getElementById('L0'), K0: document.getElementById('K0'), A0: document.getElementById('A0'),
@@ -383,8 +387,6 @@ href="https://github.com/owickstrom/the-monospace-web">Monospace Web</a>, who cr
 
  <p><a href="index.html">Homepage</a></p>
 
-  <div class="debug-grid"></div>
-  <script src="src/index.js"></script>
 
 </body>
 </html>

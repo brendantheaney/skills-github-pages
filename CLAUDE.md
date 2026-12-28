@@ -6,55 +6,54 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a static GitHub Pages personal portfolio site (`brendanheaney.com`) built on [The Monospace Web](https://github.com/owickstrom/the-monospace-web) CSS framework. It hosts statistics education content, interactive economic models, and data visualization tools.
 
-The active development goal is in `farmyieldsdesign.txt`: build a county-level US staple crop yields visualizer (using NASS Quick Stats data) modeled on the existing oil & gas tool in `oilgas/`.
-
 ## Development
+
+There is no build step: edit the files and push to `main` to publish.
 
 **Local dev server** (must be served over HTTP — ES modules and CSV loading won't work from `file://`):
 ```
-npx serve .         # from repo root, then open http://localhost:3000/oilgas
-live-server         # alternative, available via nix devshell
+python3 -m http.server      # from repo root, then open http://localhost:8000/oilgas/
 ```
-
-**Build** (only needed to regenerate `index.html` from `demo/index.md`):
-```
-nix develop         # or direnv allow .
-make                # runs pandoc on demo/index.md → index.html via demo/template.html
-```
-
-The Nix devshell provides: `live-server`, `pandoc`, `jq`, `gnumake`.
 
 ## Architecture
 
 ### Site Structure
 
-The root `index.html` is the homepage. Each tool lives in its own subdirectory and is self-contained:
-- `oilgas/` — US county oil & gas production visualizer (complete, serves as the template)
-- A new `farmyields/` directory needs to be created for the crop yields tool
+- `index.html` — homepage
+- `Normal.html`, `NegHyperGeo.html` — statistics explainers
+- `solowswan.html`, `FeldmanMahalanobis.html` — economic model simulators (Chart.js)
+- `oilgas/`, `coal/`, `farmyields/` — US county map tools (D3)
+- `christmas/` — shared Christmas list (Firebase)
+- `src/` — styles and scripts shared by the pages above
+- `data/counties-10m.json` — map geometry shared by the county map tools
 
-Each tool subdirectory contains its own copy of the monospace web source at `the-monospace-web-main/src/` (CSS + JS), so pages can be opened independently without depending on the root `src/` directory.
+### Shared Styles and Scripts (`src/`)
+
+| File | Used by | Responsibility |
+|------|---------|----------------|
+| `index.css` | every page except `solowswan.html` | CSS reset plus the Monospace Web framework |
+| `nouveau.css` | every page | Art Nouveau header table and the side stems |
+| `index.js` | the two statistics pages | Pads images so they stay on the text grid |
+| `tooltip.css`, `tooltip.js` | homepage | Tooltips on terms in running text |
+| `county-map.css`, `county-map.js` | county map tools | The map engine (see below) |
+
+`solowswan.html` carries its own inline copy of the framework styles.
+
+The side stems are CSS backgrounds on `body::before` and `body::after`, so a page only needs to link `nouveau.css` to get them. The header curls are inline SVG in each page's header table.
+
+Fonts are linked from each page's `<head>`, not with `@import`, so they download in parallel with the stylesheets.
 
 ### Monospace Web Framework
 
-All pages use CSS variables defined in `src/index.css` (or the local copy). Key variables used in custom styles: `--text-color`, `--background-color`, `--font-family`, `--font-size`, `--line-height`, `--border-thickness`. The framework provides the `.header` table layout, `.grid` form layout, and monospace typography.
+Key CSS variables, defined in `src/index.css`: `--text-color`, `--background-color`, `--font-family`, `--line-height`, `--border-thickness`. The framework provides the `.header` table layout, `.grid` form layout, and monospace typography.
 
-### Oil & Gas Visualizer — Module Breakdown (`oilgas/js/`)
+### County Map Tools
 
-The oilgas tool is the template for all new visualizers. Its JS is split into ES modules loaded via `<script type="module">`:
-
-| File | Responsibility |
-|------|---------------|
-| `main.js` | Entry point; holds app state (`resource`, `startYear`, `endYear`); wires all modules together |
-| `data.js` | Defines resource configs (id, label, unit, fieldPrefix, year range); loads and parses CSV into a `Map<geoid, row>`; computes per-resource max values |
-| `map.js` | D3 SVG map with TopoJSON county/state boundaries; zoom/pan behavior; calls `renderBars` and manages the legend |
-| `bars.js` | Renders proportional symbol bars at county centroids (two SVG rects per county: start year solid, end year semi-transparent) |
-| `scale.js` | Symlog height scale — maps production values to SVG units, floors at 2px so any producer is visible |
-| `controls.js` | Populates and wires the resource/start-year/end-year `<select>` elements; calls `onChange` on change |
-| `tooltip.js` | Hover/click tooltip with ASCII bar chart; follows cursor, pins to bottom on mobile |
+`src/county-map.js` draws the map, bars, legend, menus and tooltip. Each tool's `js/main.js` calls `startCountyMap()` with its own data, colours, bar scale and wording; the options are documented at the top of `county-map.js`. See `VISUALIZER_HOWTO.md` for how to add a tool.
 
 ### Data Format (CSV)
 
-`data/production.csv` is keyed by `geoid` (5-digit FIPS, zero-padded). Column names follow the pattern `{fieldPrefix}{year}` (e.g., `oil1985`, `gas2010`). The `geoid`, `state`, and `county` columns are always present.
+Each tool's CSV has one row per county, keyed by `geoid` (5-digit FIPS, zero-padded), with `state` and `county` columns. Value columns follow the pattern `{column}{year}` (e.g., `oil1985`, `corn_prod2010`), where `column` comes from the tool's `series`.
 
 ### Map Geometry
 
@@ -62,11 +61,4 @@ The oilgas tool is the template for all new visualizers. Its JS is split into ES
 
 ### Bar Color Convention
 
-The oilgas tool uses `currentColor` (inheriting the monospace web's `--text-color`, typically black/dark). The farmyields tool should use crop-specific colors rather than `currentColor` — set `fill` to a hardcoded color per crop type in `bars.js`.
-
-## FarmYields Tool Design (from `farmyieldsdesign.txt`)
-
-- Data source: USDA NASS Quick Stats, county-level, major staple crops
-- Structure: mirror `oilgas/` exactly (same HTML layout, same JS module structure)
-- Key difference: bar fill color should match the crop (e.g., yellow for corn, amber for wheat)
-- Do not modify `index.html` or any existing pages — add a new directory and a new link
+`oilgas/` sets no colour, so its bars use `currentColor` (the theme's text colour). `coal/` and `farmyields/` set a `color` and a `darkColor` for each series.

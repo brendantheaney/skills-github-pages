@@ -1,44 +1,25 @@
-// main.js — entry point, app state, wiring
+// US coal production by county. The map itself lives in src/county-map.js.
 
-import { loadData } from './data.js';
-import { initMap } from './map.js';
-import { initControls } from './controls.js';
-import { initTooltip, updateTooltipState } from './tooltip.js';
+import { startCountyMap } from '../../src/county-map.js';
 
-window.addEventListener('load', async () => {
-  const state = {
-    resource: 'total',
-    startYear: 2001,
-    endYear: 2024,
-  };
+const unit = 'short tons';
+const mineTypes = [
+  { id: 'total',       column: 'coal',        label: 'COAL (TOTAL)',   unit, color: '#3D3D3D', darkColor: '#D4A868' },
+  { id: 'surface',     column: 'surface',     label: 'SURFACE MINING', unit, color: '#7A5C2E', darkColor: '#C8A850' },
+  { id: 'underground', column: 'underground', label: 'UNDERGROUND',    unit, color: '#3A4A6A', darkColor: '#7090C8' },
+];
 
-  let mapController = null;
+startCountyMap({
+  state: { resource: 'total', startYear: 2001, endYear: 2024 },
+  years: d3.range(2001, 2025),
+  selects: { resource: mineTypes },
+  load: () => d3.csv('data/production.csv'),
+  series: state => mineTypes.find(r => r.id === state.resource),
 
-  try {
-    const [data, topology] = await Promise.all([
-      loadData(),
-      d3.json('data/counties-10m.json'),
-    ]);
-
-    initTooltip(data, state);
-
-    mapController = initMap(data, topology, state);
-
-    initControls(data.resources, state, (newState) => {
-      Object.assign(state, newState);
-      updateTooltipState(state);
-      if (mapController) mapController.update(state);
-    });
-
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if (mapController) mapController.update(state);
-    });
-
-  } catch (err) {
-    console.error('Failed to initialize map:', err);
-    const container = document.getElementById('map-container');
-    if (container) {
-      container.innerHTML = `<p style="color:red">Error loading map: ${err.message}. Serve this page from a local HTTP server (e.g. <code>npx serve .</code>).</p>`;
-    }
-  }
+  // Square root is the standard for proportional symbols: major producers
+  // tower over minor ones without hiding them.
+  barScale: max => d3.scaleSqrt().domain([0, max]).range([0, 80]),
+  scaleLabel: 'square root',
+  unitWidth: 10,
+  darkOutline: true,
 });

@@ -15,12 +15,15 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Feldman-Mahalanobis Model Simulator by Brendan Heaney" />
     <meta name="twitter:card" content="summary_large_image" />
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4"></script>
 
-    <link rel="stylesheet" href="src/reset.css" />
+    <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/jetbrains-mono-2" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&amp;display=swap" />
     <link rel="stylesheet" href="src/index.css" />
-    <link rel="stylesheet" href="src/nouveau-header.css" />
+    <link rel="stylesheet" href="src/nouveau.css" />
 	<style>
       /* This overrides your index.css to protect MathJax.
         It resets the styles for tables, fonts, and margins
@@ -68,7 +71,7 @@
 </table>
 	<p style="text-align: center;">"Nehru looked for the magic equations. P.C. Mahalanobis, a quantitative economist with a poor sense of the real economy, supplied these."</p>
 <p>-Tirthankar Roy, Indian Economist</p>
-<p>The Feldman-Mahalanobis model is an economic growth model independently invented by Soviet economist Grigory Feldman in 1928 and Indian statistician Prasanta Chandra Mahalanobis in 1953,
+<p id="background">The Feldman-Mahalanobis model is an economic growth model independently invented by Soviet economist Grigory Feldman in 1928 and Indian statistician Prasanta Chandra Mahalanobis in 1953,
 most notable used in India's second five year plan under Nehru's INC. This article will go over the model itself, the assumptions behind it, and the history within.</p>
     <hr>
 
@@ -160,7 +163,7 @@ if savings was 10%, this would result in the economy being rougly 120.6% the siz
         <canvas id="comparisonChart"></canvas>
     </div>
 
-    <script>
+    <script type="module">
         // --- 1. Get References to HTML Elements ---
         const controls = {
             Y0: document.getElementById('Y0'), alpha0: document.getElementById('alpha0'),
@@ -354,8 +357,6 @@ href="https://github.com/owickstrom/the-monospace-web">Monospace Web</a>, who cr
 
  <p><a href="index.html">Homepage</a></p>
 
-  <div class="debug-grid"></div>
-  <script src="src/index.js"></script>
 
 </body>
 </html>
