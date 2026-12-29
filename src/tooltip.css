@@ -2,13 +2,10 @@
 .has-tip {
   margin: 0;
   cursor: help;
-}
-span.has-tip {
   text-decoration: underline dotted;
   text-decoration-thickness: var(--border-thickness);
   text-underline-offset: 0.2em;
 }
-a.has-tip { cursor: pointer; }
 
 .tip {
   position: fixed;
@@ -26,3 +23,4 @@ a.has-tip { cursor: pointer; }
 }
 .tip[hidden] { display: none; }
 .tip p, .tip ul { margin: 0; }
+.tip .tip-link { margin-top: calc(var(--line-height) / 2); }

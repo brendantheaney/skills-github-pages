@@ -1,6 +1,6 @@
 // Shows the .tip element named by a .has-tip term's aria-describedby.
-// Mouse: hover. Keyboard: focus, Escape to close. Touch: tap; on a term that
-// is also a link, the first tap shows the tooltip and the second follows it.
+// Mouse: hover. Keyboard: focus, Escape to close. Touch: tap.
+// A tooltip can end with a link: Tab moves from the term to it, then onward.
 (function () {
   const GAP = 6;
   let open = null; // { term, tip }
@@ -30,7 +30,7 @@
   // A short delay lets the pointer travel from the term onto the tooltip.
   function hideSoon() {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(hide, 150);
+    hideTimer = setTimeout(hide, 300);
   }
 
   function show(term, tip, event) {
@@ -50,22 +50,40 @@
   document.querySelectorAll(".has-tip").forEach((term) => {
     const tip = document.getElementById(term.getAttribute("aria-describedby"));
     if (!tip) return;
+    const link = tip.querySelector("a");
+    // Stay open while focus or the pointer is still on the term or tooltip.
+    const focusLeft = (e) => {
+      if (e.relatedTarget !== term && !tip.contains(e.relatedTarget) && !tip.matches(":hover")) hideSoon();
+    };
     term.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") show(term, tip, e); });
     term.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideSoon(); });
     tip.addEventListener("pointerenter", () => clearTimeout(hideTimer));
     tip.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideSoon(); });
     term.addEventListener("focus", () => { if (term.matches(":focus-visible") && lastPointer !== "touch") show(term, tip); });
-    term.addEventListener("blur", hideSoon);
+    term.addEventListener("blur", focusLeft);
+    tip.addEventListener("focusout", focusLeft);
     term.addEventListener("click", (e) => {
-      if (lastPointer !== "touch" || (open && open.term === term)) return;
+      if (lastPointer === "touch") show(term, tip, e);
+    });
+    if (!link) return;
+    // The tooltip sits elsewhere in the page, so put its link in tab order here.
+    term.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || e.shiftKey || tip.hidden) return;
       e.preventDefault();
-      show(term, tip, e);
+      link.focus();
+    });
+    link.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      if (e.shiftKey) e.preventDefault();
+      term.focus(); // going forward, the browser then tabs on from the term
     });
   });
 
   document.addEventListener("keydown", (e) => {
     lastPointer = "keyboard";
-    if (e.key === "Escape") hide();
+    if (e.key !== "Escape" || !open) return;
+    if (open.tip.contains(document.activeElement)) open.term.focus();
+    hide();
   });
   // Follow the term while scrolling; close once it leaves the screen.
   window.addEventListener("scroll", () => {
