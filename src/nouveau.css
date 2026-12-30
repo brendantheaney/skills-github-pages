@@ -1,9 +1,12 @@
 /* Art Nouveau accents for the Monospace header table: Federo title,
-   double-line frame, two corner curls and a gold rule, plus side stems.
+   double-line frame, two corner curls and a gold rule, plus gold bullets
+   and side stems.
    Used by every page. */
 
 :root { --nv-gold: #B08A2E; }
 @media (prefers-color-scheme: dark) { :root { --nv-gold: #D9B45A; } }
+
+li::marker { color: var(--nv-gold); }
 
 table.header.nv {
   border: 3px double var(--text-color);
