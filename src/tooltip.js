@@ -13,10 +13,14 @@
     const rect = rects.find((r) => x && x.clientY >= r.top - 2 && x.clientY <= r.bottom + 2) || rects[0];
     const box = tip.getBoundingClientRect();
     const viewWidth = document.documentElement.clientWidth;
-    const left = Math.max(GAP, Math.min(rect.left, viewWidth - box.width - GAP));
     const below = rect.bottom + GAP;
     const above = rect.top - GAP - box.height;
-    const top = below + box.height <= window.innerHeight || above < 0 ? below : above;
+    const fitsBelow = below + box.height <= window.innerHeight;
+    const top = fitsBelow || above < 0 ? below : above;
+    // Too tall for either: sit beside the term, if there is room, not over it.
+    const beside = rect.right + GAP;
+    const useBeside = !fitsBelow && above < 0 && beside + box.width + GAP <= viewWidth;
+    const left = useBeside ? beside : Math.max(GAP, Math.min(rect.left, viewWidth - box.width - GAP));
     tip.style.left = left + "px";
     tip.style.top = Math.max(GAP, Math.min(top, window.innerHeight - box.height - GAP)) + "px";
   }

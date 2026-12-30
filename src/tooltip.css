@@ -23,4 +23,8 @@
 }
 .tip[hidden] { display: none; }
 .tip p, .tip ul { margin: 0; }
-.tip .tip-link { margin-top: calc(var(--line-height) / 2); }
+.tip .tip-link, .tip img + p { margin-top: calc(var(--line-height) / 2); }
+
+/* A photo with a caption, sized so the whole tooltip fits on screen. */
+.tip-photo { width: min(40ch, 55vh); }
+.tip img { height: auto; margin: 0; }

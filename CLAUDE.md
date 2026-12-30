@@ -20,6 +20,7 @@ python3 -m http.server      # from repo root, then open http://localhost:8000/oi
 ### Site Structure
 
 - `index.html` — homepage
+- `reading.html` — books, shows and films, listed as "author – title"
 - `Normal.html`, `NegHyperGeo.html` — statistics explainers
 - `solowswan.html`, `FeldmanMahalanobis.html` — economic model simulators (Chart.js)
 - `oilgas/`, `coal/`, `farmyields/` — US county map tools (D3)
@@ -34,7 +35,7 @@ python3 -m http.server      # from repo root, then open http://localhost:8000/oi
 | `index.css` | every page except `solowswan.html` | CSS reset plus the Monospace Web framework |
 | `nouveau.css` | every page | Art Nouveau header table and the side stems |
 | `index.js` | the two statistics pages | Pads images so they stay on the text grid |
-| `tooltip.css`, `tooltip.js` | homepage | Tooltips on terms in running text |
+| `tooltip.css`, `tooltip.js` | homepage, `reading.html` | Tooltips on terms in running text, with an optional link or photo |
 | `county-map.css`, `county-map.js` | county map tools | The map engine (see below) |
 
 `solowswan.html` carries its own inline copy of the framework styles.
