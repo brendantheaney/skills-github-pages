@@ -3,6 +3,7 @@
   margin: 0;
   cursor: help;
   text-decoration: underline dotted;
+  text-decoration-color: var(--nv-gold);
   text-decoration-thickness: var(--border-thickness);
   text-underline-offset: 0.2em;
 }

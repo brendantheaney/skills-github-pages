@@ -1,12 +1,29 @@
 /* Art Nouveau accents for the Monospace header table: Federo title,
-   double-line frame, two corner curls and a gold rule, plus gold bullets
-   and side stems.
+   double-line frame, two corner curls and a gold rule, plus gold bullets,
+   section dividers and side stems.
    Used by every page. */
 
 :root { --nv-gold: #B08A2E; }
 @media (prefers-color-scheme: dark) { :root { --nv-gold: #D9B45A; } }
 
 li::marker { color: var(--nv-gold); }
+a:hover { text-decoration-color: var(--nv-gold); }
+
+/* Section divider: a dark and a gold strand crossing once. Every other one is
+   turned over, so the colours swap sides down the page. */
+hr::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 8px) 0 auto;
+  height: 16px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 16'><path fill='%23B08A2E' transform='matrix(1 0 0 -1 0 16)' d='M0 8C22 1.4 46 .4 75 7.4 104 14.4 128 13.4 150 8 128 14.6 104 15.6 75 8.6 46 1.6 22 2.6 0 8Z'/><path fill='%23000' fill-opacity='.7' d='M0 8C22 1.4 46 .4 75 7.4 104 14.4 128 13.4 150 8 128 14.6 104 15.6 75 8.6 46 1.6 22 2.6 0 8Z'/></svg>") center / 150px 16px no-repeat;
+}
+hr:nth-of-type(even)::after { transform: scaleY(-1); }
+@media (prefers-color-scheme: dark) {
+  hr::after {
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 16'><path fill='%23D9B45A' transform='matrix(1 0 0 -1 0 16)' d='M0 8C22 1.4 46 .4 75 7.4 104 14.4 128 13.4 150 8 128 14.6 104 15.6 75 8.6 46 1.6 22 2.6 0 8Z'/><path fill='%23fff' fill-opacity='.7' d='M0 8C22 1.4 46 .4 75 7.4 104 14.4 128 13.4 150 8 128 14.6 104 15.6 75 8.6 46 1.6 22 2.6 0 8Z'/></svg>");
+  }
+}
 
 table.header.nv {
   border: 3px double var(--text-color);

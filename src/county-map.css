@@ -62,6 +62,17 @@
   opacity: 1 !important;
 }
 
+/* Narrow screens: let the menus wrap onto a second row */
+@media (max-width: 640px) {
+  #controls-form {
+    flex-wrap: wrap;
+  }
+  #controls-form > * {
+    flex: 0 0 auto;
+    width: auto;
+  }
+}
+
 /* Mobile: pin tooltip to bottom of screen instead of following cursor */
 @media (max-width: 640px) {
   #tooltip {

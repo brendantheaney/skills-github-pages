@@ -32,13 +32,11 @@ python3 -m http.server      # from repo root, then open http://localhost:8000/oi
 
 | File | Used by | Responsibility |
 |------|---------|----------------|
-| `index.css` | every page except `solowswan.html` | CSS reset plus the Monospace Web framework |
-| `nouveau.css` | every page | Art Nouveau header table, gold bullets and the side stems |
-| `index.js` | the two statistics pages | Pads images so they stay on the text grid |
+| `index.css` | every page | CSS reset plus the Monospace Web framework |
+| `nouveau.css` | every page | Art Nouveau header table, gold bullets, section dividers and the side stems |
+| `index.js` | `Normal.html` | Pads images so they stay on the text grid |
 | `tooltip.css`, `tooltip.js` | homepage, `reading.html` | Tooltips on terms in running text, with an optional link or photo |
 | `county-map.css`, `county-map.js` | county map tools | The map engine (see below) |
-
-`solowswan.html` carries its own inline copy of the framework styles.
 
 The side stems are CSS backgrounds on `body::before` and `body::after`, so a page only needs to link `nouveau.css` to get them. The header curls are inline SVG in each page's header table.
 

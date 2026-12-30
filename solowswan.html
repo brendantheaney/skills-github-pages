@@ -17,155 +17,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Chart.js for plotting -->
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4"></script>
-    <!-- Custom Styles based on Monospace Web Template -->
-    <style>
-        /* Sourced from index.css */
-        :root {
-            --font-family: "JetBrains Mono", monospace;
-            --line-height: 1.20rem;
-            --border-thickness: 2px;
-            --text-color: #000;
-            --text-color-alt: #666;
-            --background-color: #fff;
-            --background-color-alt: #eee;
-            --font-weight-normal: 500;
-            --font-weight-medium: 600;
-            --font-weight-bold: 800;
-            font-family: var(--font-family);
-            font-optical-sizing: auto;
-            font-weight: var(--font-weight-normal);
-            font-style: normal;
-            font-variant-numeric: tabular-nums lining-nums;
-            font-size: 16px;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --text-color: #fff;
-                --text-color-alt: #aaa;
-                --background-color: #000;
-                --background-color-alt: #111;
-            }
-        }
-
-        html, body, div, span, h1, h2, p, table, tr, th, td, canvas {
-            margin: 0;
-            padding: 0;
-            border: 0;
-            font-size: 100%;
-            font: inherit;
-            vertical-align: baseline;
-        }
-
-        * { box-sizing: border-box; }
-        * + * { margin-top: var(--line-height); }
-
-        html {
-            display: flex;
-            width: 100%;
-            flex-direction: column;
-            align-items: center;
-            background: var(--background-color);
-            color: var(--text-color);
-        }
-
-        body {
-            position: relative;
-            width: 100%;
-            padding: var(--line-height) 2ch;
-            max-width: calc(min(80ch, 100%));
-            line-height: var(--line-height);
-        }
-
-        h1, h2 {
-            font-weight: var(--font-weight-bold);
-            margin: calc(var(--line-height) * 2) 0 var(--line-height);
-            line-height: var(--line-height);
-            text-transform: uppercase;
-        }
-
-        h1 {
-            font-size: 2rem;
-            line-height: calc(2 * var(--line-height));
-            margin-bottom: calc(var(--line-height) * 2);
-        }
-
-        h2 { font-size: 1rem; }
-
-        hr {
-            position: relative;
-            display: block;
-            height: var(--line-height);
-            margin: calc(var(--line-height) * 1.5) 0;
-            border: none;
-        }
-
-        hr:after {
-            display: block;
-            content: "";
-            position: absolute;
-            top: calc(var(--line-height) / 2 - var(--border-thickness));
-            left: 0;
-            width: 100%;
-            border-top: calc(var(--border-thickness) * 3) double var(--text-color);
-            height: 0;
-        }
-
-        p { margin-bottom: var(--line-height); }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 0 0 calc(var(--line-height) * 2);
-        }
-
-        th, td {
-            border: var(--border-thickness) solid var(--text-color);
-            padding: calc((var(--line-height) / 2)) calc(1ch - var(--border-thickness) / 2);
-            line-height: var(--line-height);
-            vertical-align: top;
-            text-align: left;
-        }
-
-        th { font-weight: 700; }
-        .width-min { width: 0%; white-space: nowrap; }
-        .width-auto { width: 100%; }
-
-        .header h1 { margin: 0; }
-        .header tr td:last-child { text-align: right; }
-
-        .controls-grid {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: calc(var(--line-height) / 2) 2ch; /* Reduced vertical gap */
-            align-items: center;
-        }
-        
-        .controls-grid > * {
-            margin-top: 0; /* Override the default margin for elements in the grid */
-        }
-
-        input[type=number] {
-            border: var(--border-thickness) solid var(--text-color);
-            padding: calc(var(--line-height) / 2 - var(--border-thickness)) calc(1ch - var(--border-thickness));
-            font: inherit;
-            background: var(--background-color);
-            color: var(--text-color);
-            width: 10ch;
-            text-align: right;
-        }
-        
-        input[type=number] { -moz-appearance: textfield; }
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-          -webkit-appearance: none; 
-          margin: 0; 
-        }
-    </style>
     <link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/jetbrains-mono-2" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Federo&amp;display=swap" />
+    <link rel="stylesheet" href="src/index.css" />
     <link rel="stylesheet" href="src/nouveau.css" />
 </head>
 <body>
@@ -183,11 +39,12 @@
   </tr>
   <tr>
     <th class="width-min">Updated</th>
-    <td class="width-min"><time datetime="2025-08-18">2025-08-18</time></td>
+    <td class="width-min"><time datetime="2026-12-30">2026-12-30</time></td>
   </tr>
 </table>
+<a href="index.html">Homepage</a>
 
-<p>The Solow-Swan Model, often simply called the Solow Model, is an economic model that attempts to explain long run economic growth by capital accumulation and growth in productivity. It typically uses the Cobb-Douglas production function, with constant returns to scale and diminishing marginal utility of Capital and Labor. This tool lets you tweak the paramaters to see how they affect the evolution of the long-run economy.</p>
+<p>The Solow-Swan Model, often simply called the Solow Model, is an economic model that attempts to explain long-run economic growth through capital accumulation and growth in productivity. It typically uses the Cobb-Douglas production function, with constant returns to scale and diminishing marginal returns to capital and labor. This tool lets you tweak the parameters to see how they affect the evolution of the long-run economy.</p>
     <hr>
 
     <h2>Economic Parameters</h2>
@@ -240,6 +97,7 @@
         // --- 2. Chart.js Global Font Configuration ---
         Chart.defaults.font.family = "'JetBrains Mono', monospace";
         Chart.defaults.font.size = 12;
+        Chart.defaults.aspectRatio = window.innerWidth <= 480 ? 1 : 2; // taller on phones
         Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim();
 
         // --- 3. Chart.js Initialization ---
@@ -369,9 +227,11 @@
         updateSimulation();
 
     </script>
+<hr>
+
 <h2 id="Cite">Citations</h2>
-<div style=“text-indent: -36px; padding-left: 36px;”>
-<p>Mankiw, N. Gregory. 2016. Principles of Microeconomics. 8th ed. Mason, OH: CENGAGE Learning Custom Publishing.</p>
+<div class="citations">
+<p>Mankiw, N. Gregory. 2016. <em>Principles of Microeconomics</em>. 8th ed. Mason, OH: CENGAGE Learning Custom Publishing.</p>
 </div>
 <hr>
 
@@ -379,8 +239,8 @@
 
 <p>I've enjoyed putting together this website. Full credit to the <a
 href="https://github.com/owickstrom/the-monospace-web">Monospace Web</a>, who created the template used for this.</p>
-<p> If you'd like to contact me, my information is below</p>
-<p><tab>Brendan Heaney, Binghamton University Class of 2027</p>
+<p>If you'd like to contact me, my information is below:</p>
+<p>Brendan Heaney, Binghamton University Class of 2027</p>
  <p>Personal Email:<em> brendantheaney@gmail.com</em></p>
  <p>    University Email:<em> bheaney@binghamton.edu</em></p>
  <p><a href="https://www.linkedin.com/in/brendan-heaney-573815214/">My LinkedIn</a></p>

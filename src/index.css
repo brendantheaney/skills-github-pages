@@ -91,7 +91,8 @@ table {
 }
 
 
-* + * {
+/* Zero specificity, and skips MathJax so equations keep their own spacing */
+:where(* + :not(mjx-container, mjx-container *)) {
   margin-top: var(--line-height);
 }
 
@@ -150,17 +151,6 @@ hr {
   border: none;
   color: var(--text-color);
 }
-hr:after {
-  display: block;
-  content: "";
-  position: absolute;
-  top: calc(var(--line-height) / 2 - var(--border-thickness));
-  left: 0;
-  width: 100%;
-  border-top: calc(var(--border-thickness) * 3) double var(--text-color);
-  height: 0;
-}
-
 a {
   text-decoration-thickness: var(--border-thickness);
 }
@@ -492,6 +482,19 @@ label input {
 .grid:has(> :last-child:nth-child(7)) { --grid-cells: 7; }
 .grid:has(> :last-child:nth-child(8)) { --grid-cells: 8; }
 .grid:has(> :last-child:nth-child(9)) { --grid-cells: 9; }
+
+/* Hanging indent for each entry in a list of citations */
+.citations p {
+  padding-left: 4ch;
+  text-indent: -4ch;
+}
+
+/* Wide equations scroll on small screens */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25em 0;
+}
 
 .controls-grid {
     display: grid;
