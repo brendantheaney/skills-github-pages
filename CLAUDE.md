@@ -20,7 +20,7 @@ python3 -m http.server      # from repo root, then open http://localhost:8000/oi
 ### Site Structure
 
 - `index.html` — homepage
-- `reading.html` — books, shows and films, listed as "author – title"
+- `reading.html` — books, shows and films, listed as "author – title", grouped by form and alphabetical by surname
 - `Normal.html`, `NegHyperGeo.html` — statistics explainers
 - `solowswan.html`, `FeldmanMahalanobis.html` — economic model simulators (Chart.js)
 - `oilgas/`, `coal/`, `farmyields/` — US county map tools (D3)
